@@ -10,32 +10,32 @@ pub use error::{ServiceError, ServiceResult};
 pub mod attribute_service;
 pub mod attribute_value_service;
 pub mod brand_service;
-pub mod item_service;
 pub mod item_group_service;
+pub mod item_service;
 pub mod item_variant_service;
-pub mod uom_service;
 pub mod uom_conversion_service;
+pub mod uom_service;
 
-
-pub use attribute_service::AttributeService;
-pub use attribute_value_service::AttributeValueService;
-pub use brand_service::BrandService;
-pub use item_service::ItemService;
-pub use item_group_service::ItemGroupService;
-pub use item_variant_service::ItemVariantService;
-pub use uom_service::UomService;
-pub use uom_conversion_service::UomConversionService;
 pub use attribute_service::AttributeRowRules;
+pub use attribute_service::AttributeService;
 pub use attribute_value_service::AttributeValueRowRules;
+pub use attribute_value_service::AttributeValueService;
 pub use brand_service::BrandRowRules;
-pub use item_service::ItemRowRules;
+pub use brand_service::BrandService;
 pub use item_group_service::ItemGroupRowRules;
+pub use item_group_service::ItemGroupService;
+pub use item_service::ItemRowRules;
+pub use item_service::ItemService;
 pub use item_variant_service::ItemVariantRowRules;
-pub use uom_service::UomRowRules;
+pub use item_variant_service::ItemVariantService;
 pub use uom_conversion_service::UomConversionRowRules;
+pub use uom_conversion_service::UomConversionService;
+pub use uom_service::UomRowRules;
+pub use uom_service::UomService;
 
 /// A `AttributeService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_attribute_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::AttributeRepository>,
 ) -> AttributeService {
@@ -44,14 +44,17 @@ pub fn build_attribute_service(
 
 /// A `AttributeValueService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_attribute_value_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::AttributeValueRepository>,
 ) -> AttributeValueService {
-    AttributeValueService::with_repository(repository).with_guard(std::sync::Arc::new(AttributeValueRowRules))
+    AttributeValueService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(AttributeValueRowRules))
 }
 
 /// A `BrandService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_brand_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::BrandRepository>,
 ) -> BrandService {
@@ -60,6 +63,7 @@ pub fn build_brand_service(
 
 /// A `ItemService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_item_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ItemRepository>,
 ) -> ItemService {
@@ -68,6 +72,7 @@ pub fn build_item_service(
 
 /// A `ItemGroupService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_item_group_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ItemGroupRepository>,
 ) -> ItemGroupService {
@@ -76,14 +81,17 @@ pub fn build_item_group_service(
 
 /// A `ItemVariantService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_item_variant_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ItemVariantRepository>,
 ) -> ItemVariantService {
-    ItemVariantService::with_repository(repository).with_guard(std::sync::Arc::new(ItemVariantRowRules))
+    ItemVariantService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ItemVariantRowRules))
 }
 
 /// A `UomService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_uom_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::UomRepository>,
 ) -> UomService {
@@ -92,10 +100,12 @@ pub fn build_uom_service(
 
 /// A `UomConversionService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_uom_conversion_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::UomConversionRepository>,
 ) -> UomConversionService {
-    UomConversionService::with_repository(repository).with_guard(std::sync::Arc::new(UomConversionRowRules))
+    UomConversionService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(UomConversionRowRules))
 }
 
 // This directory's extension (hand-written; ADR-0031).

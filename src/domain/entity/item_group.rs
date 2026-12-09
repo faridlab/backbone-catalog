@@ -1,20 +1,28 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
-use super::CatalogStatus;
 use super::AuditMetadata;
+use super::CatalogStatus;
 
-/// Strongly-typed ID for ItemGroup
+/// Strongly-typed ID for `ItemGroup`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct ItemGroupId(pub Uuid);
 
 impl ItemGroupId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for ItemGroupId {
@@ -31,23 +39,31 @@ impl std::str::FromStr for ItemGroupId {
 }
 
 impl From<Uuid> for ItemGroupId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<ItemGroupId> for Uuid {
-    fn from(id: ItemGroupId) -> Self { id.0 }
+    fn from(id: ItemGroupId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for ItemGroupId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for ItemGroupId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ItemGroup {
     pub id: Uuid,
     pub code: String,
@@ -58,18 +74,26 @@ pub struct ItemGroup {
     pub sort_order: i32,
     pub status: CatalogStatus,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl ItemGroup {
-    /// Create a builder for ItemGroup
+    /// Create a builder for `ItemGroup`
+    #[must_use]
     pub fn builder() -> ItemGroupBuilder {
         <ItemGroupBuilder as Default>::default()
     }
 
-    /// Create a new ItemGroup with required fields
-    pub fn new(code: String, name: String, is_group: bool, level: i32, sort_order: i32, status: CatalogStatus) -> Self {
+    /// Create a new `ItemGroup` with required fields
+    #[must_use]
+    pub fn new(
+        code: String,
+        name: String,
+        is_group: bool,
+        level: i32,
+        sort_order: i32,
+        status: CatalogStatus,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             code,
@@ -84,66 +108,77 @@ impl ItemGroup {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> ItemGroupId {
         ItemGroupId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
 
     /// Get the current status
+    #[must_use]
     pub fn status(&self) -> &CatalogStatus {
         &self.status
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the parent_id field (chainable)
+    /// Set the `parent_id` field (chainable)
+    #[must_use]
     pub fn with_parent_id(mut self, value: Uuid) -> Self {
         self.parent_id = Some(value);
         self
@@ -158,31 +193,44 @@ impl ItemGroup {
         for (key, value) in fields {
             match key.as_str() {
                 "code" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.code = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.code = v;
+                    }
                 }
                 "name" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.name = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.name = v;
+                    }
                 }
                 "parent_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.parent_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.parent_id = v;
+                    }
                 }
                 "is_group" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_group = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_group = v;
+                    }
                 }
                 "level" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.level = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.level = v;
+                    }
                 }
                 "sort_order" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.sort_order = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.sort_order = v;
+                    }
                 }
                 "status" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.status = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.status = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for ItemGroup {
@@ -202,17 +250,19 @@ impl backbone_core::PersistentEntity for ItemGroup {
         &["status"]
     }
     fn references() -> &'static [backbone_core::Reference] {
-        const REFERENCES: &[backbone_core::Reference] = &[
-            backbone_core::Reference::new("parent_id", "catalog.item_groups", "id"),
-        ];
+        const REFERENCES: &[backbone_core::Reference] = &[backbone_core::Reference::new(
+            "parent_id",
+            "catalog.item_groups",
+            "id",
+        )];
         REFERENCES
     }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -251,10 +301,10 @@ impl backbone_orm::EntityRepoMeta for ItemGroup {
     }
 }
 
-/// Builder for ItemGroup entity
+/// Builder for the `ItemGroup` entity
 ///
-/// Provides a fluent API for constructing ItemGroup instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `ItemGroup` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct ItemGroupBuilder {
     code: Option<String>,
@@ -267,51 +317,60 @@ pub struct ItemGroupBuilder {
 }
 
 impl ItemGroupBuilder {
-    /// Set the code field (required)
+    /// Set the `code` field (required)
+    #[must_use]
     pub fn code(mut self, value: String) -> Self {
         self.code = Some(value);
         self
     }
 
-    /// Set the name field (required)
+    /// Set the `name` field (required)
+    #[must_use]
     pub fn name(mut self, value: String) -> Self {
         self.name = Some(value);
         self
     }
 
-    /// Set the parent_id field (optional)
+    /// Set the `parent_id` field (optional)
+    #[must_use]
     pub fn parent_id(mut self, value: Uuid) -> Self {
         self.parent_id = Some(value);
         self
     }
 
-    /// Set the is_group field (default: `false`)
+    /// Set the `is_group` field (default: `false`)
+    #[must_use]
     pub fn is_group(mut self, value: bool) -> Self {
         self.is_group = Some(value);
         self
     }
 
-    /// Set the level field (default: `0`)
+    /// Set the `level` field (default: `0`)
+    #[must_use]
     pub fn level(mut self, value: i32) -> Self {
         self.level = Some(value);
         self
     }
 
-    /// Set the sort_order field (default: `0`)
+    /// Set the `sort_order` field (default: `0`)
+    #[must_use]
     pub fn sort_order(mut self, value: i32) -> Self {
         self.sort_order = Some(value);
         self
     }
 
-    /// Set the status field (default: `CatalogStatus::default()`)
+    /// Set the `status` field (default: `CatalogStatus::default()`)
+    #[must_use]
     pub fn status(mut self, value: CatalogStatus) -> Self {
         self.status = Some(value);
         self
     }
 
-    /// Build the ItemGroup entity
+    /// Build the `ItemGroup` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<ItemGroup, String> {
         let code = self.code.ok_or_else(|| "code is required".to_string())?;
         let name = self.name.ok_or_else(|| "name is required".to_string())?;

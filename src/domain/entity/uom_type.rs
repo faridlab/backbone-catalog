@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "uom_type", rename_all = "snake_case")]
 pub enum UomType {
+    #[default]
     Count,
     Weight,
     Volume,
@@ -44,13 +43,7 @@ impl FromStr for UomType {
             "area" => Ok(Self::Area),
             "time" => Ok(Self::Time),
             "other" => Ok(Self::Other),
-            _ => Err(format!("Unknown UomType variant: {}", s)),
+            _ => Err(format!("Unknown UomType variant: {s}")),
         }
-    }
-}
-
-impl Default for UomType {
-    fn default() -> Self {
-        Self::Count
     }
 }

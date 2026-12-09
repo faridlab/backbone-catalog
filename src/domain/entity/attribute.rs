@@ -1,21 +1,29 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
 use super::AttributeType;
-use super::CatalogStatus;
 use super::AuditMetadata;
+use super::CatalogStatus;
 
-/// Strongly-typed ID for Attribute
+/// Strongly-typed ID for `Attribute`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct AttributeId(pub Uuid);
 
 impl AttributeId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for AttributeId {
@@ -32,23 +40,31 @@ impl std::str::FromStr for AttributeId {
 }
 
 impl From<Uuid> for AttributeId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<AttributeId> for Uuid {
-    fn from(id: AttributeId) -> Self { id.0 }
+    fn from(id: AttributeId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for AttributeId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for AttributeId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Attribute {
     pub id: Uuid,
     pub code: String,
@@ -56,18 +72,24 @@ pub struct Attribute {
     pub attribute_type: AttributeType,
     pub status: CatalogStatus,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl Attribute {
-    /// Create a builder for Attribute
+    /// Create a builder for `Attribute`
+    #[must_use]
     pub fn builder() -> AttributeBuilder {
         <AttributeBuilder as Default>::default()
     }
 
-    /// Create a new Attribute with required fields
-    pub fn new(code: String, name: String, attribute_type: AttributeType, status: CatalogStatus) -> Self {
+    /// Create a new `Attribute` with required fields
+    #[must_use]
+    pub fn new(
+        code: String,
+        name: String,
+        attribute_type: AttributeType,
+        status: CatalogStatus,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             code,
@@ -79,60 +101,70 @@ impl Attribute {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> AttributeId {
         AttributeId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
 
     /// Get the current status
+    #[must_use]
     pub fn status(&self) -> &CatalogStatus {
         &self.status
     }
-
 
     // ==========================================================
     // Partial Update
@@ -143,22 +175,29 @@ impl Attribute {
         for (key, value) in fields {
             match key.as_str() {
                 "code" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.code = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.code = v;
+                    }
                 }
                 "name" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.name = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.name = v;
+                    }
                 }
                 "attribute_type" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.attribute_type = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.attribute_type = v;
+                    }
                 }
                 "status" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.status = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.status = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for Attribute {
@@ -178,8 +217,8 @@ impl backbone_core::PersistentEntity for Attribute {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -215,10 +254,10 @@ impl backbone_orm::EntityRepoMeta for Attribute {
     }
 }
 
-/// Builder for Attribute entity
+/// Builder for the `Attribute` entity
 ///
-/// Provides a fluent API for constructing Attribute instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `Attribute` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct AttributeBuilder {
     code: Option<String>,
@@ -228,33 +267,39 @@ pub struct AttributeBuilder {
 }
 
 impl AttributeBuilder {
-    /// Set the code field (required)
+    /// Set the `code` field (required)
+    #[must_use]
     pub fn code(mut self, value: String) -> Self {
         self.code = Some(value);
         self
     }
 
-    /// Set the name field (required)
+    /// Set the `name` field (required)
+    #[must_use]
     pub fn name(mut self, value: String) -> Self {
         self.name = Some(value);
         self
     }
 
-    /// Set the attribute_type field (default: `AttributeType::default()`)
+    /// Set the `attribute_type` field (default: `AttributeType::default()`)
+    #[must_use]
     pub fn attribute_type(mut self, value: AttributeType) -> Self {
         self.attribute_type = Some(value);
         self
     }
 
-    /// Set the status field (default: `CatalogStatus::default()`)
+    /// Set the `status` field (default: `CatalogStatus::default()`)
+    #[must_use]
     pub fn status(mut self, value: CatalogStatus) -> Self {
         self.status = Some(value);
         self
     }
 
-    /// Build the Attribute entity
+    /// Build the `Attribute` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<Attribute, String> {
         let code = self.code.ok_or_else(|| "code is required".to_string())?;
         let name = self.name.ok_or_else(|| "name is required".to_string())?;

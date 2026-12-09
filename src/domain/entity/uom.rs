@@ -1,22 +1,30 @@
 use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
-use uuid::Uuid;
 use rust_decimal::Decimal;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
-use super::UomType;
-use super::CatalogStatus;
 use super::AuditMetadata;
+use super::CatalogStatus;
+use super::UomType;
 
-/// Strongly-typed ID for Uom
+/// Strongly-typed ID for `Uom`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct UomId(pub Uuid);
 
 impl UomId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for UomId {
@@ -33,23 +41,31 @@ impl std::str::FromStr for UomId {
 }
 
 impl From<Uuid> for UomId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<UomId> for Uuid {
-    fn from(id: UomId) -> Self { id.0 }
+    fn from(id: UomId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for UomId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for UomId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Uom {
     pub id: Uuid,
     pub code: String,
@@ -62,18 +78,27 @@ pub struct Uom {
     pub is_protected: bool,
     pub status: CatalogStatus,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl Uom {
-    /// Create a builder for Uom
+    /// Create a builder for `Uom`
+    #[must_use]
     pub fn builder() -> UomBuilder {
         <UomBuilder as Default>::default()
     }
 
-    /// Create a new Uom with required fields
-    pub fn new(code: String, name: String, uom_type: UomType, decimal_places: i32, factor: Decimal, is_protected: bool, status: CatalogStatus) -> Self {
+    /// Create a new `Uom` with required fields
+    #[must_use]
+    pub fn new(
+        code: String,
+        name: String,
+        uom_type: UomType,
+        decimal_places: i32,
+        factor: Decimal,
+        is_protected: bool,
+        status: CatalogStatus,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             code,
@@ -90,72 +115,84 @@ impl Uom {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> UomId {
         UomId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
 
     /// Get the current status
+    #[must_use]
     pub fn status(&self) -> &CatalogStatus {
         &self.status
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the relative_uom_id field (chainable)
+    /// Set the `relative_uom_id` field (chainable)
+    #[must_use]
     pub fn with_relative_uom_id(mut self, value: Uuid) -> Self {
         self.relative_uom_id = Some(value);
         self
     }
 
-    /// Set the relative_factor field (chainable)
+    /// Set the `relative_factor` field (chainable)
+    #[must_use]
     pub fn with_relative_factor(mut self, value: Decimal) -> Self {
         self.relative_factor = Some(value);
         self
@@ -170,37 +207,54 @@ impl Uom {
         for (key, value) in fields {
             match key.as_str() {
                 "code" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.code = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.code = v;
+                    }
                 }
                 "name" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.name = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.name = v;
+                    }
                 }
                 "uom_type" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.uom_type = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.uom_type = v;
+                    }
                 }
                 "decimal_places" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.decimal_places = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.decimal_places = v;
+                    }
                 }
                 "relative_uom_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.relative_uom_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.relative_uom_id = v;
+                    }
                 }
                 "relative_factor" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.relative_factor = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.relative_factor = v;
+                    }
                 }
                 "factor" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.factor = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.factor = v;
+                    }
                 }
                 "is_protected" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_protected = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_protected = v;
+                    }
                 }
                 "status" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.status = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.status = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for Uom {
@@ -217,17 +271,19 @@ impl super::Entity for Uom {
 
 impl backbone_core::PersistentEntity for Uom {
     fn references() -> &'static [backbone_core::Reference] {
-        const REFERENCES: &[backbone_core::Reference] = &[
-            backbone_core::Reference::new("relative_uom_id", "catalog.uoms", "id"),
-        ];
+        const REFERENCES: &[backbone_core::Reference] = &[backbone_core::Reference::new(
+            "relative_uom_id",
+            "catalog.uoms",
+            "id",
+        )];
         REFERENCES
     }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -267,10 +323,10 @@ impl backbone_orm::EntityRepoMeta for Uom {
     }
 }
 
-/// Builder for Uom entity
+/// Builder for the `Uom` entity
 ///
-/// Provides a fluent API for constructing Uom instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `Uom` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct UomBuilder {
     code: Option<String>,
@@ -285,63 +341,74 @@ pub struct UomBuilder {
 }
 
 impl UomBuilder {
-    /// Set the code field (required)
+    /// Set the `code` field (required)
+    #[must_use]
     pub fn code(mut self, value: String) -> Self {
         self.code = Some(value);
         self
     }
 
-    /// Set the name field (required)
+    /// Set the `name` field (required)
+    #[must_use]
     pub fn name(mut self, value: String) -> Self {
         self.name = Some(value);
         self
     }
 
-    /// Set the uom_type field (default: `UomType::default()`)
+    /// Set the `uom_type` field (default: `UomType::default()`)
+    #[must_use]
     pub fn uom_type(mut self, value: UomType) -> Self {
         self.uom_type = Some(value);
         self
     }
 
-    /// Set the decimal_places field (default: `0`)
+    /// Set the `decimal_places` field (default: `0`)
+    #[must_use]
     pub fn decimal_places(mut self, value: i32) -> Self {
         self.decimal_places = Some(value);
         self
     }
 
-    /// Set the relative_uom_id field (optional)
+    /// Set the `relative_uom_id` field (optional)
+    #[must_use]
     pub fn relative_uom_id(mut self, value: Uuid) -> Self {
         self.relative_uom_id = Some(value);
         self
     }
 
-    /// Set the relative_factor field (optional)
+    /// Set the `relative_factor` field (optional)
+    #[must_use]
     pub fn relative_factor(mut self, value: Decimal) -> Self {
         self.relative_factor = Some(value);
         self
     }
 
-    /// Set the factor field (default: `Decimal::from(1)`)
+    /// Set the `factor` field (default: `Decimal::from(1)`)
+    #[must_use]
     pub fn factor(mut self, value: Decimal) -> Self {
         self.factor = Some(value);
         self
     }
 
-    /// Set the is_protected field (default: `false`)
+    /// Set the `is_protected` field (default: `false`)
+    #[must_use]
     pub fn is_protected(mut self, value: bool) -> Self {
         self.is_protected = Some(value);
         self
     }
 
-    /// Set the status field (default: `CatalogStatus::default()`)
+    /// Set the `status` field (default: `CatalogStatus::default()`)
+    #[must_use]
     pub fn status(mut self, value: CatalogStatus) -> Self {
         self.status = Some(value);
         self
     }
 
-    /// Build the Uom entity
+    /// Build the `Uom` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<Uom, String> {
         let code = self.code.ok_or_else(|| "code is required".to_string())?;
         let name = self.name.ok_or_else(|| "name is required".to_string())?;
