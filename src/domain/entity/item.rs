@@ -1,22 +1,30 @@
 use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
-use uuid::Uuid;
 use rust_decimal::Decimal;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
-use super::ItemType;
-use super::CatalogStatus;
 use super::AuditMetadata;
+use super::CatalogStatus;
+use super::ItemType;
 
-/// Strongly-typed ID for Item
+/// Strongly-typed ID for `Item`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct ItemId(pub Uuid);
 
 impl ItemId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for ItemId {
@@ -33,23 +41,35 @@ impl std::str::FromStr for ItemId {
 }
 
 impl From<Uuid> for ItemId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<ItemId> for Uuid {
-    fn from(id: ItemId) -> Self { id.0 }
+    fn from(id: ItemId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for ItemId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for ItemId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each flag is a column the schema declares"
+)]
 pub struct Item {
     pub id: Uuid,
     pub item_code: String,
@@ -74,18 +94,38 @@ pub struct Item {
     pub data: serde_json::Value,
     pub status: CatalogStatus,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl Item {
-    /// Create a builder for Item
+    /// Create a builder for `Item`
+    #[must_use]
     pub fn builder() -> ItemBuilder {
         <ItemBuilder as Default>::default()
     }
 
-    /// Create a new Item with required fields
-    pub fn new(item_code: String, name: String, item_group_id: Uuid, default_uom_id: Uuid, item_type: ItemType, is_sales_item: bool, is_purchase_item: bool, is_stock_item: bool, has_variants: bool, is_taxable: bool, tags: serde_json::Value, data: serde_json::Value, status: CatalogStatus) -> Self {
+    /// Create a new `Item` with required fields
+    #[must_use]
+    #[allow(
+        clippy::too_many_arguments,
+        clippy::fn_params_excessive_bools,
+        reason = "one parameter per required column; use builder() for a wide entity"
+    )]
+    pub fn new(
+        item_code: String,
+        name: String,
+        item_group_id: Uuid,
+        default_uom_id: Uuid,
+        item_type: ItemType,
+        is_sales_item: bool,
+        is_purchase_item: bool,
+        is_stock_item: bool,
+        has_variants: bool,
+        is_taxable: bool,
+        tags: serde_json::Value,
+        data: serde_json::Value,
+        status: CatalogStatus,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             item_code,
@@ -114,108 +154,126 @@ impl Item {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> ItemId {
         ItemId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
 
     /// Get the current status
+    #[must_use]
     pub fn status(&self) -> &CatalogStatus {
         &self.status
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the description field (chainable)
+    /// Set the `description` field (chainable)
+    #[must_use]
     pub fn with_description(mut self, value: String) -> Self {
         self.description = Some(value);
         self
     }
 
-    /// Set the barcode field (chainable)
+    /// Set the `barcode` field (chainable)
+    #[must_use]
     pub fn with_barcode(mut self, value: String) -> Self {
         self.barcode = Some(value);
         self
     }
 
-    /// Set the brand_id field (chainable)
+    /// Set the `brand_id` field (chainable)
+    #[must_use]
     pub fn with_brand_id(mut self, value: Uuid) -> Self {
         self.brand_id = Some(value);
         self
     }
 
-    /// Set the hsn_code field (chainable)
+    /// Set the `hsn_code` field (chainable)
+    #[must_use]
     pub fn with_hsn_code(mut self, value: String) -> Self {
         self.hsn_code = Some(value);
         self
     }
 
-    /// Set the sni field (chainable)
+    /// Set the `sni` field (chainable)
+    #[must_use]
     pub fn with_sni(mut self, value: String) -> Self {
         self.sni = Some(value);
         self
     }
 
-    /// Set the weight_per_unit field (chainable)
+    /// Set the `weight_per_unit` field (chainable)
+    #[must_use]
     pub fn with_weight_per_unit(mut self, value: Decimal) -> Self {
         self.weight_per_unit = Some(value);
         self
     }
 
-    /// Set the shelf_life_days field (chainable)
+    /// Set the `shelf_life_days` field (chainable)
+    #[must_use]
     pub fn with_shelf_life_days(mut self, value: i32) -> Self {
         self.shelf_life_days = Some(value);
         self
     }
 
-    /// Set the standard_cost field (chainable)
+    /// Set the `standard_cost` field (chainable)
+    #[must_use]
     pub fn with_standard_cost(mut self, value: Decimal) -> Self {
         self.standard_cost = Some(value);
         self
@@ -226,77 +284,119 @@ impl Item {
     // ==========================================================
 
     /// Apply partial updates from a map of field name to JSON value
+    #[allow(clippy::too_many_lines, reason = "one match arm per patchable column")]
     pub fn apply_patch(&mut self, fields: std::collections::HashMap<String, serde_json::Value>) {
         for (key, value) in fields {
             match key.as_str() {
                 "item_code" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.item_code = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.item_code = v;
+                    }
                 }
                 "name" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.name = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.name = v;
+                    }
                 }
                 "description" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.description = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.description = v;
+                    }
                 }
                 "barcode" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.barcode = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.barcode = v;
+                    }
                 }
                 "brand_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.brand_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.brand_id = v;
+                    }
                 }
                 "item_group_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.item_group_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.item_group_id = v;
+                    }
                 }
                 "default_uom_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.default_uom_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.default_uom_id = v;
+                    }
                 }
                 "item_type" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.item_type = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.item_type = v;
+                    }
                 }
                 "is_sales_item" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_sales_item = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_sales_item = v;
+                    }
                 }
                 "is_purchase_item" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_purchase_item = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_purchase_item = v;
+                    }
                 }
                 "is_stock_item" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_stock_item = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_stock_item = v;
+                    }
                 }
                 "has_variants" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.has_variants = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.has_variants = v;
+                    }
                 }
                 "hsn_code" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.hsn_code = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.hsn_code = v;
+                    }
                 }
                 "sni" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.sni = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.sni = v;
+                    }
                 }
                 "is_taxable" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.is_taxable = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.is_taxable = v;
+                    }
                 }
                 "weight_per_unit" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.weight_per_unit = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.weight_per_unit = v;
+                    }
                 }
                 "shelf_life_days" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.shelf_life_days = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.shelf_life_days = v;
+                    }
                 }
                 "standard_cost" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.standard_cost = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.standard_cost = v;
+                    }
                 }
                 "tags" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.tags = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.tags = v;
+                    }
                 }
                 "data" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.data = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.data = v;
+                    }
                 }
                 "status" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.status = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.status = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for Item {
@@ -327,8 +427,8 @@ impl backbone_core::PersistentEntity for Item {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -366,14 +466,18 @@ impl backbone_orm::EntityRepoMeta for Item {
         &["item_code", "name"]
     }
     fn relations() -> &'static [(&'static str, &'static str, &'static str)] {
-        &[("itemGroup", "item_groups", "itemGroupId"), ("brand", "brands", "brandId"), ("defaultUom", "uoms", "defaultUomId")]
+        &[
+            ("itemGroup", "item_groups", "itemGroupId"),
+            ("brand", "brands", "brandId"),
+            ("defaultUom", "uoms", "defaultUomId"),
+        ]
     }
 }
 
-/// Builder for Item entity
+/// Builder for the `Item` entity
 ///
-/// Provides a fluent API for constructing Item instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `Item` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct ItemBuilder {
     item_code: Option<String>,
@@ -400,140 +504,169 @@ pub struct ItemBuilder {
 }
 
 impl ItemBuilder {
-    /// Set the item_code field (required)
+    /// Set the `item_code` field (required)
+    #[must_use]
     pub fn item_code(mut self, value: String) -> Self {
         self.item_code = Some(value);
         self
     }
 
-    /// Set the name field (required)
+    /// Set the `name` field (required)
+    #[must_use]
     pub fn name(mut self, value: String) -> Self {
         self.name = Some(value);
         self
     }
 
-    /// Set the description field (optional)
+    /// Set the `description` field (optional)
+    #[must_use]
     pub fn description(mut self, value: String) -> Self {
         self.description = Some(value);
         self
     }
 
-    /// Set the barcode field (optional)
+    /// Set the `barcode` field (optional)
+    #[must_use]
     pub fn barcode(mut self, value: String) -> Self {
         self.barcode = Some(value);
         self
     }
 
-    /// Set the brand_id field (optional)
+    /// Set the `brand_id` field (optional)
+    #[must_use]
     pub fn brand_id(mut self, value: Uuid) -> Self {
         self.brand_id = Some(value);
         self
     }
 
-    /// Set the item_group_id field (required)
+    /// Set the `item_group_id` field (required)
+    #[must_use]
     pub fn item_group_id(mut self, value: Uuid) -> Self {
         self.item_group_id = Some(value);
         self
     }
 
-    /// Set the default_uom_id field (required)
+    /// Set the `default_uom_id` field (required)
+    #[must_use]
     pub fn default_uom_id(mut self, value: Uuid) -> Self {
         self.default_uom_id = Some(value);
         self
     }
 
-    /// Set the item_type field (default: `ItemType::default()`)
+    /// Set the `item_type` field (default: `ItemType::default()`)
+    #[must_use]
     pub fn item_type(mut self, value: ItemType) -> Self {
         self.item_type = Some(value);
         self
     }
 
-    /// Set the is_sales_item field (default: `true`)
+    /// Set the `is_sales_item` field (default: `true`)
+    #[must_use]
     pub fn is_sales_item(mut self, value: bool) -> Self {
         self.is_sales_item = Some(value);
         self
     }
 
-    /// Set the is_purchase_item field (default: `true`)
+    /// Set the `is_purchase_item` field (default: `true`)
+    #[must_use]
     pub fn is_purchase_item(mut self, value: bool) -> Self {
         self.is_purchase_item = Some(value);
         self
     }
 
-    /// Set the is_stock_item field (default: `true`)
+    /// Set the `is_stock_item` field (default: `true`)
+    #[must_use]
     pub fn is_stock_item(mut self, value: bool) -> Self {
         self.is_stock_item = Some(value);
         self
     }
 
-    /// Set the has_variants field (default: `false`)
+    /// Set the `has_variants` field (default: `false`)
+    #[must_use]
     pub fn has_variants(mut self, value: bool) -> Self {
         self.has_variants = Some(value);
         self
     }
 
-    /// Set the hsn_code field (optional)
+    /// Set the `hsn_code` field (optional)
+    #[must_use]
     pub fn hsn_code(mut self, value: String) -> Self {
         self.hsn_code = Some(value);
         self
     }
 
-    /// Set the sni field (optional)
+    /// Set the `sni` field (optional)
+    #[must_use]
     pub fn sni(mut self, value: String) -> Self {
         self.sni = Some(value);
         self
     }
 
-    /// Set the is_taxable field (default: `true`)
+    /// Set the `is_taxable` field (default: `true`)
+    #[must_use]
     pub fn is_taxable(mut self, value: bool) -> Self {
         self.is_taxable = Some(value);
         self
     }
 
-    /// Set the weight_per_unit field (optional)
+    /// Set the `weight_per_unit` field (optional)
+    #[must_use]
     pub fn weight_per_unit(mut self, value: Decimal) -> Self {
         self.weight_per_unit = Some(value);
         self
     }
 
-    /// Set the shelf_life_days field (optional)
+    /// Set the `shelf_life_days` field (optional)
+    #[must_use]
     pub fn shelf_life_days(mut self, value: i32) -> Self {
         self.shelf_life_days = Some(value);
         self
     }
 
-    /// Set the standard_cost field (optional)
+    /// Set the `standard_cost` field (optional)
+    #[must_use]
     pub fn standard_cost(mut self, value: Decimal) -> Self {
         self.standard_cost = Some(value);
         self
     }
 
-    /// Set the tags field (default: `serde_json::json!([])`)
+    /// Set the `tags` field (default: `serde_json::json!([])`)
+    #[must_use]
     pub fn tags(mut self, value: serde_json::Value) -> Self {
         self.tags = Some(value);
         self
     }
 
-    /// Set the data field (default: `serde_json::json!({})`)
+    /// Set the `data` field (default: `serde_json::json!({})`)
+    #[must_use]
     pub fn data(mut self, value: serde_json::Value) -> Self {
         self.data = Some(value);
         self
     }
 
-    /// Set the status field (default: `CatalogStatus::default()`)
+    /// Set the `status` field (default: `CatalogStatus::default()`)
+    #[must_use]
     pub fn status(mut self, value: CatalogStatus) -> Self {
         self.status = Some(value);
         self
     }
 
-    /// Build the Item entity
+    /// Build the `Item` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<Item, String> {
-        let item_code = self.item_code.ok_or_else(|| "item_code is required".to_string())?;
+        let item_code = self
+            .item_code
+            .ok_or_else(|| "item_code is required".to_string())?;
         let name = self.name.ok_or_else(|| "name is required".to_string())?;
-        let item_group_id = self.item_group_id.ok_or_else(|| "item_group_id is required".to_string())?;
-        let default_uom_id = self.default_uom_id.ok_or_else(|| "default_uom_id is required".to_string())?;
+        let item_group_id = self
+            .item_group_id
+            .ok_or_else(|| "item_group_id is required".to_string())?;
+        let default_uom_id = self
+            .default_uom_id
+            .ok_or_else(|| "default_uom_id is required".to_string())?;
 
         Ok(Item {
             id: Uuid::new_v4(),

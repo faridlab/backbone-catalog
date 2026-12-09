@@ -1,20 +1,28 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
-use super::CatalogStatus;
 use super::AuditMetadata;
+use super::CatalogStatus;
 
-/// Strongly-typed ID for AttributeValue
+/// Strongly-typed ID for `AttributeValue`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct AttributeValueId(pub Uuid);
 
 impl AttributeValueId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for AttributeValueId {
@@ -31,23 +39,31 @@ impl std::str::FromStr for AttributeValueId {
 }
 
 impl From<Uuid> for AttributeValueId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<AttributeValueId> for Uuid {
-    fn from(id: AttributeValueId) -> Self { id.0 }
+    fn from(id: AttributeValueId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for AttributeValueId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for AttributeValueId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AttributeValue {
     pub id: Uuid,
     pub attribute_id: Uuid,
@@ -59,18 +75,25 @@ pub struct AttributeValue {
     pub sort_order: i32,
     pub status: CatalogStatus,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl AttributeValue {
-    /// Create a builder for AttributeValue
+    /// Create a builder for `AttributeValue`
+    #[must_use]
     pub fn builder() -> AttributeValueBuilder {
         <AttributeValueBuilder as Default>::default()
     }
 
-    /// Create a new AttributeValue with required fields
-    pub fn new(attribute_id: Uuid, code: String, label: String, sort_order: i32, status: CatalogStatus) -> Self {
+    /// Create a new `AttributeValue` with required fields
+    #[must_use]
+    pub fn new(
+        attribute_id: Uuid,
+        code: String,
+        label: String,
+        sort_order: i32,
+        status: CatalogStatus,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             attribute_id,
@@ -86,78 +109,91 @@ impl AttributeValue {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> AttributeValueId {
         AttributeValueId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
 
     /// Get the current status
+    #[must_use]
     pub fn status(&self) -> &CatalogStatus {
         &self.status
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the label_en field (chainable)
+    /// Set the `label_en` field (chainable)
+    #[must_use]
     pub fn with_label_en(mut self, value: String) -> Self {
         self.label_en = Some(value);
         self
     }
 
-    /// Set the swatch_hex field (chainable)
+    /// Set the `swatch_hex` field (chainable)
+    #[must_use]
     pub fn with_swatch_hex(mut self, value: String) -> Self {
         self.swatch_hex = Some(value);
         self
     }
 
-    /// Set the icon field (chainable)
+    /// Set the `icon` field (chainable)
+    #[must_use]
     pub fn with_icon(mut self, value: String) -> Self {
         self.icon = Some(value);
         self
@@ -172,34 +208,49 @@ impl AttributeValue {
         for (key, value) in fields {
             match key.as_str() {
                 "attribute_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.attribute_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.attribute_id = v;
+                    }
                 }
                 "code" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.code = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.code = v;
+                    }
                 }
                 "label" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.label = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.label = v;
+                    }
                 }
                 "label_en" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.label_en = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.label_en = v;
+                    }
                 }
                 "swatch_hex" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.swatch_hex = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.swatch_hex = v;
+                    }
                 }
                 "icon" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.icon = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.icon = v;
+                    }
                 }
                 "sort_order" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.sort_order = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.sort_order = v;
+                    }
                 }
                 "status" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.status = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.status = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for AttributeValue {
@@ -216,17 +267,19 @@ impl super::Entity for AttributeValue {
 
 impl backbone_core::PersistentEntity for AttributeValue {
     fn references() -> &'static [backbone_core::Reference] {
-        const REFERENCES: &[backbone_core::Reference] = &[
-            backbone_core::Reference::new("attribute_id", "catalog.attributes", "id"),
-        ];
+        const REFERENCES: &[backbone_core::Reference] = &[backbone_core::Reference::new(
+            "attribute_id",
+            "catalog.attributes",
+            "id",
+        )];
         REFERENCES
     }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -265,10 +318,10 @@ impl backbone_orm::EntityRepoMeta for AttributeValue {
     }
 }
 
-/// Builder for AttributeValue entity
+/// Builder for the `AttributeValue` entity
 ///
-/// Provides a fluent API for constructing AttributeValue instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `AttributeValue` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct AttributeValueBuilder {
     attribute_id: Option<Uuid>,
@@ -282,59 +335,71 @@ pub struct AttributeValueBuilder {
 }
 
 impl AttributeValueBuilder {
-    /// Set the attribute_id field (required)
+    /// Set the `attribute_id` field (required)
+    #[must_use]
     pub fn attribute_id(mut self, value: Uuid) -> Self {
         self.attribute_id = Some(value);
         self
     }
 
-    /// Set the code field (required)
+    /// Set the `code` field (required)
+    #[must_use]
     pub fn code(mut self, value: String) -> Self {
         self.code = Some(value);
         self
     }
 
-    /// Set the label field (required)
+    /// Set the `label` field (required)
+    #[must_use]
     pub fn label(mut self, value: String) -> Self {
         self.label = Some(value);
         self
     }
 
-    /// Set the label_en field (optional)
+    /// Set the `label_en` field (optional)
+    #[must_use]
     pub fn label_en(mut self, value: String) -> Self {
         self.label_en = Some(value);
         self
     }
 
-    /// Set the swatch_hex field (optional)
+    /// Set the `swatch_hex` field (optional)
+    #[must_use]
     pub fn swatch_hex(mut self, value: String) -> Self {
         self.swatch_hex = Some(value);
         self
     }
 
-    /// Set the icon field (optional)
+    /// Set the `icon` field (optional)
+    #[must_use]
     pub fn icon(mut self, value: String) -> Self {
         self.icon = Some(value);
         self
     }
 
-    /// Set the sort_order field (default: `0`)
+    /// Set the `sort_order` field (default: `0`)
+    #[must_use]
     pub fn sort_order(mut self, value: i32) -> Self {
         self.sort_order = Some(value);
         self
     }
 
-    /// Set the status field (default: `CatalogStatus::default()`)
+    /// Set the `status` field (default: `CatalogStatus::default()`)
+    #[must_use]
     pub fn status(mut self, value: CatalogStatus) -> Self {
         self.status = Some(value);
         self
     }
 
-    /// Build the AttributeValue entity
+    /// Build the `AttributeValue` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<AttributeValue, String> {
-        let attribute_id = self.attribute_id.ok_or_else(|| "attribute_id is required".to_string())?;
+        let attribute_id = self
+            .attribute_id
+            .ok_or_else(|| "attribute_id is required".to_string())?;
         let code = self.code.ok_or_else(|| "code is required".to_string())?;
         let label = self.label.ok_or_else(|| "label is required".to_string())?;
 

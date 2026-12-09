@@ -23,7 +23,6 @@ use std::sync::Arc;
 use sqlx::{PgPool, Row};
 use uuid::Uuid;
 
-use backbone_catalog::domain::Entity;
 use backbone_catalog::application::service::catalog_write_service::CatalogWriteService;
 use backbone_catalog::application::service::ItemGroupService;
 use backbone_catalog::infrastructure::persistence::ItemGroupRepository;

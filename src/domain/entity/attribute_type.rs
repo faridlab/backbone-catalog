@@ -1,19 +1,18 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "attribute_type", rename_all = "snake_case")]
 pub enum AttributeType {
     Color,
     Size,
     Material,
     Style,
     Capacity,
+    #[default]
     Other,
 }
 
@@ -41,13 +40,7 @@ impl FromStr for AttributeType {
             "style" => Ok(Self::Style),
             "capacity" => Ok(Self::Capacity),
             "other" => Ok(Self::Other),
-            _ => Err(format!("Unknown AttributeType variant: {}", s)),
+            _ => Err(format!("Unknown AttributeType variant: {s}")),
         }
-    }
-}
-
-impl Default for AttributeType {
-    fn default() -> Self {
-        Self::Other
     }
 }

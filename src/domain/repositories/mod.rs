@@ -5,62 +5,36 @@
 //! DDD Repository traits - define persistence contracts for aggregates.
 //! Implementations should be in the infrastructure layer.
 
-
 pub mod attribute_repository;
 pub mod attribute_value_repository;
 pub mod brand_repository;
-pub mod item_repository;
 pub mod item_group_repository;
+pub mod item_repository;
 pub mod item_variant_repository;
-pub mod uom_repository;
 pub mod uom_conversion_repository;
+pub mod uom_repository;
 
 // Re-exports
 pub use attribute_repository::{
-    AttributeRepository,
-    AttributePaginationParams,
-    AttributePaginatedResult,
-    AttributeFilter,
+    AttributeFilter, AttributePaginatedResult, AttributePaginationParams, AttributeRepository,
 };
 pub use attribute_value_repository::{
+    AttributeValueFilter, AttributeValuePaginatedResult, AttributeValuePaginationParams,
     AttributeValueRepository,
-    AttributeValuePaginationParams,
-    AttributeValuePaginatedResult,
-    AttributeValueFilter,
 };
 pub use brand_repository::{
-    BrandRepository,
-    BrandPaginationParams,
-    BrandPaginatedResult,
-    BrandFilter,
-};
-pub use item_repository::{
-    ItemRepository,
-    ItemPaginationParams,
-    ItemPaginatedResult,
-    ItemFilter,
+    BrandFilter, BrandPaginatedResult, BrandPaginationParams, BrandRepository,
 };
 pub use item_group_repository::{
-    ItemGroupRepository,
-    ItemGroupPaginationParams,
-    ItemGroupPaginatedResult,
-    ItemGroupFilter,
+    ItemGroupFilter, ItemGroupPaginatedResult, ItemGroupPaginationParams, ItemGroupRepository,
 };
+pub use item_repository::{ItemFilter, ItemPaginatedResult, ItemPaginationParams, ItemRepository};
 pub use item_variant_repository::{
+    ItemVariantFilter, ItemVariantPaginatedResult, ItemVariantPaginationParams,
     ItemVariantRepository,
-    ItemVariantPaginationParams,
-    ItemVariantPaginatedResult,
-    ItemVariantFilter,
-};
-pub use uom_repository::{
-    UomRepository,
-    UomPaginationParams,
-    UomPaginatedResult,
-    UomFilter,
 };
 pub use uom_conversion_repository::{
+    UomConversionFilter, UomConversionPaginatedResult, UomConversionPaginationParams,
     UomConversionRepository,
-    UomConversionPaginationParams,
-    UomConversionPaginatedResult,
-    UomConversionFilter,
 };
+pub use uom_repository::{UomFilter, UomPaginatedResult, UomPaginationParams, UomRepository};

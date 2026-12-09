@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "catalog_status", rename_all = "snake_case")]
 pub enum CatalogStatus {
+    #[default]
     Active,
     Inactive,
     Discontinued,
@@ -32,13 +31,7 @@ impl FromStr for CatalogStatus {
             "active" => Ok(Self::Active),
             "inactive" => Ok(Self::Inactive),
             "discontinued" => Ok(Self::Discontinued),
-            _ => Err(format!("Unknown CatalogStatus variant: {}", s)),
+            _ => Err(format!("Unknown CatalogStatus variant: {s}")),
         }
-    }
-}
-
-impl Default for CatalogStatus {
-    fn default() -> Self {
-        Self::Active
     }
 }
