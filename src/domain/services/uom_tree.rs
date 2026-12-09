@@ -68,7 +68,11 @@ pub struct UomChainNode {
 /// A unit's ancestry: the leaf unit first, then each parent, the tree root last.
 #[derive(Debug, Clone, PartialEq)]
 pub struct UomChain {
-    nodes: Vec<UomChainNode>,
+    /// The unit the chain was loaded from. Held apart from its ancestors so a chain is
+    /// never empty by construction.
+    leaf: UomChainNode,
+    /// Each parent of `leaf` in order, the tree root last; empty when `leaf` is a root.
+    ancestors: Vec<UomChainNode>,
 }
 
 impl UomChain {
@@ -112,18 +116,29 @@ impl UomChain {
             };
             cursor = next;
         }
-        Ok(Self { nodes })
+        let mut nodes = nodes.into_iter();
+        // The walk above pushes the leaf before it can stop, so the first node is always there.
+        let leaf = nodes.next().ok_or_else(|| UomConversionError::DanglingRelative {
+            code: leaf_id.to_string(),
+            relative_uom_id: leaf_id,
+        })?;
+        Ok(Self { leaf, ancestors: nodes.collect() })
     }
 
     /// The leaf unit this chain was loaded from.
     pub fn leaf(&self) -> &UomChainNode {
-        &self.nodes[0]
+        &self.leaf
+    }
+
+    /// The leaf first, then each parent, the tree root last.
+    fn nodes(&self) -> impl Iterator<Item = &UomChainNode> {
+        std::iter::once(&self.leaf).chain(&self.ancestors)
     }
 
     /// The tree's root unit. Fails loudly if the stored links never reach a root
     /// (cycle — the loader's walk should have caught it first; this is the backstop).
     pub fn root(&self) -> Result<&UomChainNode, UomConversionError> {
-        let last = self.nodes.last().expect("a chain is never empty");
+        let last = self.ancestors.last().unwrap_or(&self.leaf);
         if last.relative_uom_id.is_some() {
             return Err(UomConversionError::CycleDetected { code: last.code.clone() });
         }
@@ -136,7 +151,7 @@ impl UomChain {
     pub fn derived_root_factor(&self) -> Result<Decimal, UomConversionError> {
         self.root()?;
         let mut f = Decimal::ONE;
-        for n in &self.nodes {
+        for n in self.nodes() {
             f *= n.relative_factor.unwrap_or(Decimal::ONE);
         }
         Ok(f)
@@ -266,7 +281,7 @@ mod tests {
         let chain = UomChain::from_rows(box_, rows).unwrap();
         assert_eq!(chain.leaf().code, "BOX");
         assert_eq!(chain.root().unwrap().code, "UNIT");
-        assert_eq!(chain.nodes.len(), 3);
+        assert_eq!(chain.nodes().count(), 3);
         assert_eq!(chain.derived_root_factor().unwrap(), Decimal::from(120));
     }
 
